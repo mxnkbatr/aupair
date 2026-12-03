@@ -8,22 +8,20 @@ import {
   GlobeHemisphereEast,
   MagnifyingGlass,
   Newspaper,
-  Storefront,
   X,
 } from '@phosphor-icons/react'
-import { countries, products } from '../data'
+import { countries } from '../data'
 import useNews from '../hooks/useNews'
 import useCourses from '../hooks/useCourses'
 import { haptic } from '../native'
 import './SearchOverlay.css'
 
 const RECENT_KEY = 'aupair:recent-search'
-const TRENDING = ['Герман A1', 'Франц', 'Виза', 'QPay', 'Австри', 'Чеклист']
+const TRENDING = ['Герман A1', 'Франц', 'Виза', 'QPay', 'Австри']
 const QUICK = [
   { to: '/learn', label: 'Сургалт', icon: BookOpenText },
   { to: '/countries', label: 'Au Pair', icon: GlobeHemisphereEast },
   { to: '/news', label: 'Мэдээ', icon: Newspaper },
-  { to: '/shop', label: 'Дэлгүүр', icon: Storefront },
 ]
 
 /** Open from anywhere: window.dispatchEvent(new CustomEvent('app:search', { detail: 'query' })) */
@@ -138,13 +136,6 @@ export default function SearchOverlay() {
         items: newsItems
           .filter((n) => match(n.title, n.excerpt, n.tag))
           .map((n) => ({ key: n.id, to: n.href || `/news/${n.id}`, image: n.image, title: n.title, sub: n.dateLabel })),
-      },
-      {
-        id: 'shop',
-        title: 'Дэлгүүр',
-        items: products
-          .filter((p) => match(p.name, p.blurb, p.tag, p.description))
-          .map((p) => ({ key: p.id, to: `/shop/${p.id}`, image: p.image, title: p.name, sub: `${p.blurb} · ${p.price}` })),
       },
     ].filter((g) => g.items.length > 0)
   }, [q, courses, newsItems])

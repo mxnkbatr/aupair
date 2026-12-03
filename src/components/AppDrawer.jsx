@@ -4,7 +4,6 @@ import {
   Info,
   Newspaper,
   Question,
-  Storefront,
   X,
 } from '@phosphor-icons/react'
 import { org } from '../data'
@@ -13,7 +12,6 @@ import './AppDrawer.css'
 
 const ITEMS = [
   { to: '/news', icon: Newspaper, label: 'Мэдээ' },
-  { to: '/shop', icon: Storefront, label: 'Дэлгүүр' },
   { to: '/about', icon: Info, label: 'Бидний тухай' },
   { to: '/me/help', icon: Question, label: 'Холбоо барих' },
 ]

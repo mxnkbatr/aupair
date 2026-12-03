@@ -22,7 +22,6 @@ import {
   ShieldCheck,
   SignIn,
   SignOut,
-  Storefront,
   Translate,
   UserCircle,
 } from '@phosphor-icons/react'
@@ -133,7 +132,6 @@ function HelpRows() {
   return (
     <>
       <Row icon={Newspaper} tone="red" label="Мэдээ, элсэлт" to="/news" />
-      <Row icon={Storefront} tone="ink" label="Дэлгүүр · ном, чеклист" to="/shop" />
       <Row icon={ChatsCircle} tone="ink" label="Тусламж ба холбоо" to="/me/help" />
       <Row icon={Phone} tone="green" label="Залгах" value={social.phone} href={`tel:${social.phoneTel}`} />
       <Row icon={Globe} tone="ink" label="Албан ёсны вэбсайт" href={org.website} external />
