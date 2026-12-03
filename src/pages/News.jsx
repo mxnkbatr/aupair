@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { CaretRight } from '@phosphor-icons/react'
-import { newsItems } from '../data'
+import useNews from '../hooks/useNews'
 import Pressable from '../components/Pressable'
 import './News.css'
 
 export default function News() {
+  const newsItems = useNews()
   const [hero, ...rest] = newsItems
 
   return (

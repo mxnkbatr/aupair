@@ -158,21 +158,19 @@ function LoggedOut() {
 
   return (
     <>
-      <section className="rh pf-rh">
-        <div className="container rh__inner pf-gst">
-          <span className="pf-gst__logo">
-            <img src="/logo.png" alt="" />
-          </span>
+      <section className="pf-hello">
+        <div className="container pf-gst">
+          <span className="pf-gst__kicker">Би</span>
           <h1>Элсэлтээ утаснаасаа хяна</h1>
-          <p className="rh__lead">Нэвтрээд явц, төлбөр, зөвлөгөөг нэг дороос.</p>
+          <p className="pf-gst__lead">Нэвтрээд явц, төлбөр, зөвлөгөөг нэг дороос.</p>
           <div className="pf-gst__actions">
             <Pressable
-              className="pf-btn pf-btn--white"
+              className="pf-btn pf-btn--primary"
               onClick={() => setAuth('login')}
             >
               <SignIn weight="bold" size={18} aria-hidden /> Нэвтрэх
             </Pressable>
-            <Pressable className="pf-btn pf-btn--glass" onClick={() => setAuth('register')}>
+            <Pressable className="pf-btn pf-btn--outline" onClick={() => setAuth('register')}>
               Бүртгэл үүсгэх
             </Pressable>
           </div>

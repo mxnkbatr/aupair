@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CalendarBlank, ChatCircle, PaperPlaneTilt } from '@phosphor-icons/react'
-import { newsItems } from '../data'
+import useNews from '../hooks/useNews'
 import { useAuth } from '../auth'
 import Pressable from '../components/Pressable'
 import { haptic } from '../native'
@@ -66,12 +66,13 @@ function relative(iso) {
 export default function NewsDetail() {
   const { id } = useParams()
   const { user } = useAuth()
+  const newsItems = useNews()
   const item = newsItems.find((n) => n.id === id)
   const related = useMemo(() => {
     const rest = newsItems.filter((n) => n.id !== id)
     const sameTag = item ? rest.filter((n) => n.tag === item.tag) : []
     return [...sameTag, ...rest.filter((n) => !sameTag.includes(n))].slice(0, 4)
-  }, [id, item])
+  }, [id, item, newsItems])
 
   const paragraphs = item?.body?.length ? item.body : item ? [item.excerpt] : []
 

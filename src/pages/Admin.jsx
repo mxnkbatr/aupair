@@ -14,15 +14,19 @@ import {
   PROGRAM_STAGES,
 } from '../data/program'
 import PageHeader from '../components/PageHeader'
+import AdminOverview from './admin/AdminOverview'
+import AdminNews from './admin/AdminNews'
 import './Admin.css'
 
 const KEY_STORAGE = 'aupair-admin-key'
 const EMAIL_STORAGE = 'aupair-admin-email'
 
 const TABS = [
+  { id: 'overview', label: 'Тойм', short: 'Тойм' },
   { id: 'program', label: 'Хөтөлбөр', short: 'Хөтөлбөр' },
   { id: 'course-req', label: 'Сургалтын хүсэлт', short: 'Сургалт' },
   { id: 'aupair-req', label: 'Au Pair хүсэлт', short: 'Au Pair' },
+  { id: 'news', label: 'Мэдээ', short: 'Мэдээ' },
   { id: 'notify', label: 'Мэдэгдэл', short: 'Мэдэгдэл' },
   { id: 'contacts', label: 'Холбоо', short: 'Холбоо' },
   { id: 'orders', label: 'Захиалга', short: 'Захиалга' },
@@ -162,7 +166,7 @@ function Login({ onLogin, error, loading }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoComplete="username"
-          placeholder="gariddoljinsuren@gmail.com"
+          placeholder="admin@email.com"
         />
       </label>
       <label className="field">
@@ -1247,7 +1251,7 @@ function ItemDetails({
 export default function Admin() {
   const [key, setKey] = useState(() => sessionStorage.getItem(KEY_STORAGE) || '')
   const [data, setData] = useState(null)
-  const [tab, setTab] = useState('program')
+  const [tab, setTab] = useState('overview')
   const [statusFilter, setStatusFilter] = useState('all')
   const [programFilter, setProgramFilter] = useState('all')
   const [stageFilter, setStageFilter] = useState('all')
@@ -1327,6 +1331,17 @@ export default function Admin() {
       ...d,
       enrollments: (d.enrollments || []).map((e) => (e.id === item.id ? item : e)),
     }))
+  }
+
+  function goTab(id) {
+    setTab(id)
+    setStatusFilter('all')
+    setProgramFilter('all')
+    setStageFilter('all')
+    setQuery('')
+    setOpenId(null)
+    setError('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function logout() {
@@ -1466,6 +1481,8 @@ export default function Admin() {
               count = (data.users || []).length
             } else if (t.id === 'notify') {
               count = (data.users || []).length
+            } else if (t.id === 'overview' || t.id === 'news') {
+              count = null
             } else if (t.id === 'course-req') {
               count = courseReqCount
               badge = coursePending
@@ -1482,18 +1499,11 @@ export default function Admin() {
                 role="tab"
                 aria-selected={tab === t.id}
                 className={`admin-tab${tab === t.id ? ' is-active' : ''}${badge > 0 ? ' has-badge' : ''}`}
-                onClick={() => {
-                  setTab(t.id)
-                  setStatusFilter('all')
-                  setProgramFilter('all')
-                  setStageFilter('all')
-                  setQuery('')
-                  setOpenId(null)
-                }}
+                onClick={() => goTab(t.id)}
               >
                 <span className="admin-tab__label admin-tab__label--full">{t.label}</span>
                 <span className="admin-tab__label admin-tab__label--short">{t.short}</span>
-                <span>{count}</span>
+                {count === null ? null : <span>{count}</span>}
                 {badge > 0 && <em>{badge}</em>}
               </button>
             )
@@ -1524,7 +1534,16 @@ export default function Admin() {
           </>
         ) : null}
 
-        {tab !== 'notify' ? (
+        {tab === 'overview' ? <AdminOverview data={data} onGo={goTab} /> : null}
+
+        {tab === 'news' ? (
+          <>
+            {error ? <div className="alert alert-err">{error}</div> : null}
+            <AdminNews adminKey={key} onError={setError} />
+          </>
+        ) : null}
+
+        {!['notify', 'overview', 'news'].includes(tab) ? (
           <>
             <div className="admin-toolbar">
               <input

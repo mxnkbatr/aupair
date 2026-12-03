@@ -18,7 +18,6 @@ import {
   coursesFallback,
   enrollmentOpening,
   isEnrollmentOpen,
-  newsItems,
   org,
   social,
 } from '../data'
@@ -31,6 +30,7 @@ import SoftImage from '../components/SoftImage'
 import { SkeletonRow } from '../components/Skeleton'
 import { PROGRAM_STAGES } from '../data/program'
 import useCourses from '../hooks/useCourses'
+import useNews from '../hooks/useNews'
 import useMyData from '../hooks/useMyData'
 import '../styles/shared-blocks.css'
 import './Home.css'
@@ -111,6 +111,7 @@ export default function Home() {
   const { user } = useAuth()
   const data = useMyData()
   const { courses, loading } = useCourses()
+  const newsItems = useNews()
   const [chip, setChip] = useState('all')
 
   const enrollments = data?.enrollments || []

@@ -523,3 +523,53 @@
 .profile-page.pf {
   padding-top: 0;
 }
+
+/* ---------- Guest header: light, same as other tab roots ---------- */
+.pf-hello {
+  padding: var(--s-3, 12px) 0 var(--s-5, 24px);
+}
+
+.pf-hello .pf-gst__kicker {
+  display: block;
+  margin-bottom: var(--s-2, 8px);
+  color: var(--brand);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pf-hello h1 {
+  margin: 0;
+  max-width: 14ch;
+  color: var(--label);
+  font-size: var(--t-title, 1.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.pf-gst__lead {
+  margin: var(--s-2, 8px) 0 0;
+  max-width: 34ch;
+  color: var(--label-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.pf-btn--primary {
+  border: 0;
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px rgba(232, 23, 63, 0.7);
+}
+
+.pf-btn--outline {
+  border: 1px solid var(--separator);
+  background: #fff;
+  color: var(--label);
+}
+
+.pf-hello + .container .pf-perks {
+  margin-top: 0;
+}

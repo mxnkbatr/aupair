@@ -11,7 +11,8 @@ import {
   Storefront,
   X,
 } from '@phosphor-icons/react'
-import { countries, newsItems, products } from '../data'
+import { countries, products } from '../data'
+import useNews from '../hooks/useNews'
 import useCourses from '../hooks/useCourses'
 import { haptic } from '../native'
 import './SearchOverlay.css'
@@ -58,6 +59,7 @@ function Highlight({ text, q }) {
 export default function SearchOverlay() {
   const navigate = useNavigate()
   const { courses } = useCourses()
+  const newsItems = useNews()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [recent, setRecent] = useState(readRecent)
@@ -145,7 +147,7 @@ export default function SearchOverlay() {
           .map((p) => ({ key: p.id, to: `/shop/${p.id}`, image: p.image, title: p.name, sub: `${p.blurb} · ${p.price}` })),
       },
     ].filter((g) => g.items.length > 0)
-  }, [q, courses])
+  }, [q, courses, newsItems])
 
   const total = groups.reduce((n, g) => n + g.items.length, 0)
 

@@ -153,7 +153,25 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  getNews: () => request('/news'),
   adminData: (key) => request('/admin/data', { headers: adminHeaders(key) }),
+  adminNews: (key) => request('/admin/news', { headers: adminHeaders(key) }),
+  adminCreateNews: (key, payload) =>
+    request('/admin/news', { method: 'POST', body: JSON.stringify(payload), headers: adminHeaders(key) }),
+  adminUpdateNews: (key, id, payload) =>
+    request(`/admin/news/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+      headers: adminHeaders(key),
+    }),
+  adminDeleteNews: (key, id) =>
+    request(`/admin/news/${encodeURIComponent(id)}`, { method: 'DELETE', headers: adminHeaders(key) }),
+  adminHideStaticNews: (key, id, hidden) =>
+    request(`/admin/news-static/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ hidden }),
+      headers: adminHeaders(key),
+    }),
   adminNotify: (key, payload) =>
     request('/admin/notify', {
       method: 'POST',

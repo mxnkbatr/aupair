@@ -3,7 +3,7 @@ import cors from 'cors'
 import crypto from 'node:crypto'
 import { courses } from './courses.js'
 import { createStore } from './store.js'
-import { GERMAN_LEVEL_LABELS, OPEN_ENROLLMENT_IDS, products } from '../src/data.js'
+import { GERMAN_LEVEL_LABELS, OPEN_ENROLLMENT_IDS, newsItems, products } from '../src/data.js'
 
 /** A1/A2 үнэ — data.js-д байхгүй байсан ч QPay алгасахгүй */
 const COURSE_PRICE_MNT = {
@@ -924,6 +924,112 @@ app.delete('/api/me', requireUser, async (req, res) => {
   const removed = await store.remove('users', user.id)
   if (!removed) return res.status(401).json({ error: 'Дахин нэвтэрнэ үү' })
   res.json({ ok: true, message: 'Бүртгэл устгагдлаа' })
+})
+
+/* ---------- News (admin-managed, falls back to built-in items) ---------- */
+const NEWS_TAGS = ['Элсэлт', 'Сургалт', 'Au Pair', 'Зар', 'Мэдээ']
+const MN_MONTHS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']
+
+function newsDateLabel(iso) {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return `${MN_MONTHS[d.getMonth()]} сарын ${d.getDate()}`
+}
+
+function safeImage(url) {
+  const v = clean(url, 500)
+  return /^https:\/\/[^\s"'<>]+$/i.test(v) || /^\/[\w\-./]+$/.test(v) ? v : ''
+}
+
+function newsFromBody(body = {}) {
+  const title = clean(body.title, 120)
+  const excerpt = clean(body.excerpt, 200)
+  const text = clean(body.body, 5000)
+  const tag = NEWS_TAGS.includes(body.tag) ? body.tag : 'Мэдээ'
+  const ctaTo = clean(body.ctaTo, 120)
+  const ctaLabel = clean(body.ctaLabel, 40)
+  const cta = ctaTo.startsWith('/') && !ctaTo.startsWith('//') && ctaLabel ? { to: ctaTo, label: ctaLabel } : null
+  return {
+    title,
+    excerpt,
+    body: text
+      .split(/\n+/)
+      .map((p) => p.trim())
+      .filter(Boolean),
+    tag,
+    image: safeImage(body.image),
+    cta,
+    published: body.published !== false,
+  }
+}
+
+function publicNews(item) {
+  return { ...item, dateLabel: newsDateLabel(item.date || item.createdAt), source: 'admin' }
+}
+
+app.get('/api/news', async (_req, res) => {
+  const stored = (await store.all('news')).filter((n) => n.published !== false).map(publicNews)
+  const hidden = new Set(
+    (await store.all('newsHidden')).map((h) => h.id),
+  )
+  const builtIn = newsItems.filter((n) => !hidden.has(n.id)).map((n) => ({ ...n, source: 'static' }))
+  res.json([...stored, ...builtIn])
+})
+
+app.get('/api/admin/news', requireAdmin, async (_req, res) => {
+  const stored = (await store.all('news')).map(publicNews)
+  const hidden = new Set((await store.all('newsHidden')).map((h) => h.id))
+  const builtIn = newsItems.map((n) => ({ ...n, source: 'static', hidden: hidden.has(n.id) }))
+  res.json({ items: [...stored, ...builtIn], tags: NEWS_TAGS })
+})
+
+app.post('/api/admin/news', requireAdmin, async (req, res) => {
+  const data = newsFromBody(req.body)
+  if (!data.title || !data.body.length) {
+    return res.status(400).json({ error: 'Гарчиг болон агуулга оруулна уу' })
+  }
+  const now = new Date().toISOString()
+  const item = await store.insert('news', {
+    id: `a${crypto.randomUUID().slice(0, 8)}`,
+    ...data,
+    excerpt: data.excerpt || data.body[0].slice(0, 140),
+    date: now.slice(0, 10),
+    createdAt: now,
+    updatedAt: now,
+  })
+  res.json({ ok: true, item: publicNews(item) })
+})
+
+app.patch('/api/admin/news/:id', requireAdmin, async (req, res) => {
+  const prev = await store.one('news', { id: req.params.id })
+  if (!prev) return res.status(404).json({ error: 'Мэдээ олдсонгүй' })
+  const data = newsFromBody({ ...prev, body: (prev.body || []).join('\n'), ctaTo: prev.cta?.to, ctaLabel: prev.cta?.label, ...req.body })
+  if (!data.title || !data.body.length) {
+    return res.status(400).json({ error: 'Гарчиг болон агуулга оруулна уу' })
+  }
+  const item = await store.update('news', prev.id, {
+    ...data,
+    excerpt: data.excerpt || data.body[0].slice(0, 140),
+    updatedAt: new Date().toISOString(),
+  })
+  res.json({ ok: true, item: publicNews(item) })
+})
+
+app.delete('/api/admin/news/:id', requireAdmin, async (req, res) => {
+  const ok = await store.remove('news', req.params.id)
+  if (!ok) return res.status(404).json({ error: 'Мэдээ олдсонгүй' })
+  res.json({ ok: true })
+})
+
+/** Built-in (code) news can't be edited, only hidden / shown. */
+app.patch('/api/admin/news-static/:id', requireAdmin, async (req, res) => {
+  const id = clean(req.params.id, 40)
+  if (!newsItems.some((n) => n.id === id)) return res.status(404).json({ error: 'Мэдээ олдсонгүй' })
+  const hide = Boolean(req.body?.hidden)
+  const existing = await store.one('newsHidden', { id })
+  if (hide && !existing) await store.insert('newsHidden', { id, createdAt: new Date().toISOString() })
+  if (!hide && existing) await store.remove('newsHidden', id)
+  res.json({ ok: true, id, hidden: hide })
 })
 
 app.get('/api/admin/data', requireAdmin, async (_req, res) => {
