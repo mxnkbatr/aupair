@@ -27,6 +27,18 @@ export function setAdminEmail(email) {
   }
 }
 
+/** After app login as admin phone — reuse password as admin API key. */
+export function seedAdminSession({ phone, password }) {
+  const digits = String(phone || '').replace(/\D/g, '')
+  const local = digits.length === 11 && digits.startsWith('976') ? digits.slice(3) : digits
+  setAdminEmail(local || phone)
+  try {
+    if (password) sessionStorage.setItem('aupair-admin-key', String(password))
+  } catch {
+    /* ignore */
+  }
+}
+
 export function getAdminEmail() {
   try {
     return sessionStorage.getItem(ADMIN_EMAIL_STORAGE) || ''

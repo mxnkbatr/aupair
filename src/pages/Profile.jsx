@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   SignIn,
   SignOut,
+  SquaresFour,
   Translate,
   UserCircle,
 } from '@phosphor-icons/react'
@@ -672,6 +673,9 @@ function Dashboard() {
         )}
 
         <Group title="Бүртгэл">
+          {user.isAdmin ? (
+            <Row icon={SquaresFour} tone="red" label="Админ самбар" to="/admin" />
+          ) : null}
           <Row icon={UserCircle} tone="red" label="Хувийн мэдээлэл" onClick={() => setSheet('edit')} />
           <Row icon={LockKey} tone="ink" label="Нууц үг солих" onClick={() => setSheet('password')} />
           {user.inProgram ? (

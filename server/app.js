@@ -195,6 +195,12 @@ async function requireUser(req, res, next) {
   next()
 }
 
+function isAdminPhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '')
+  const key = digits.length === 11 && digits.startsWith('976') ? digits.slice(3) : digits
+  return ADMIN_PHONES.some((p) => p === key || p === digits)
+}
+
 function publicUser(user, { includeChecklist = false } = {}) {
   const inProgram = Boolean(user.inProgram)
   const checklist = inProgram ? mergeChecklist(user.programChecklist) : []
@@ -206,6 +212,7 @@ function publicUser(user, { includeChecklist = false } = {}) {
     age: user.age ?? null,
     germanLevel: user.germanLevel || 'none',
     createdAt: user.createdAt,
+    isAdmin: isAdminPhone(user.phone) || user.role === 'admin',
     inProgram,
     programCategory: inProgram && PROGRAM_CATEGORIES.includes(user.programCategory)
       ? user.programCategory

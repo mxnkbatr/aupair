@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { CaretLeft, Eye, EyeSlash, MessengerLogo, Phone, X } from '@phosphor-icons/react'
 import { useAuth } from '../auth'
+import { seedAdminSession } from '../api'
 import { GERMAN_LEVEL_LABELS, social } from '../data'
 import { celebrate } from '../confetti'
 import { haptic } from '../native'
@@ -81,6 +83,7 @@ function PasswordField({ value, onChange, label = 'Нууц үг', autoComplete,
  */
 export default function AuthModal({ open, mode: initialMode = 'login', onClose, onSuccess }) {
   const { login, register } = useAuth()
+  const navigate = useNavigate()
   const reduce = useReducedMotion()
   const [mode, setMode] = useState(initialMode)
   const [step, setStep] = useState(0)
@@ -147,8 +150,14 @@ export default function AuthModal({ open, mode: initialMode = 'login', onClose, 
     setError('')
     setLoading(true)
     try {
-      await login({ phone: toPhone(form.phone), password: form.password })
+      const res = await login({ phone: toPhone(form.phone), password: form.password })
       haptic('success')
+      if (res?.user?.isAdmin) {
+        seedAdminSession({ phone: form.phone, password: form.password })
+        onClose?.()
+        navigate('/admin', { replace: true })
+        return
+      }
       onSuccess?.()
       onClose?.()
     } catch (err) {
