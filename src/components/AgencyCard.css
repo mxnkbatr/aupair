@@ -80,7 +80,7 @@
 .agency-card__stats strong {
   font-family: var(--font-ui);
   font-size: 0.95rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--label);
 }
@@ -103,7 +103,7 @@
   background: var(--brand-tint);
   color: var(--brand);
   font-size: 0.7rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .agency-card__contact {

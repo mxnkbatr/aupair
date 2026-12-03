@@ -44,6 +44,7 @@ import NewsDetail from './pages/NewsDetail'
 import { AuthProvider, useAuth } from './auth'
 import './theme.css'
 import './styles/glass.css'
+import './styles/polish.css'
 
 const Router = Capacitor.isNativePlatform() ? HashRouter : BrowserRouter
 

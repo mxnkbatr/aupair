@@ -29,7 +29,7 @@
   border-radius: 50%;
   color: #fff;
   font-size: 14px;
-  font-weight: 750;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -40,7 +40,7 @@
 .msg-chat__head strong {
   display: block;
   font-size: 15px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -121,7 +121,7 @@
   place-items: center;
   color: #fff;
   font-size: 10px;
-  font-weight: 750;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -188,7 +188,7 @@
   margin-bottom: 2px;
   font-size: 12px;
   font-style: normal;
-  font-weight: 750;
+  font-weight: 700;
   color: var(--brand);
 }
 

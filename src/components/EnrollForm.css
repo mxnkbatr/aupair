@@ -92,7 +92,7 @@
 
 .field span {
   font-size: 0.75rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
@@ -180,7 +180,7 @@
   color: #fff;
   font-family: var(--font-display);
   font-size: 1.75rem;
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
@@ -216,7 +216,7 @@
   background: #111113;
   color: #fff;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
 }
 
@@ -233,7 +233,7 @@
 .enroll-pay__amount strong {
   font-family: var(--font-display);
   font-size: 1.6rem;
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
@@ -299,7 +299,7 @@
   background: #1f9d4a;
   color: #fff;
   font-size: 1.8rem;
-  font-weight: 900;
+  font-weight: 700;
   box-shadow: 0 12px 28px -10px rgba(31, 157, 74, 0.6);
   animation: enroll-pop 0.5s var(--ease-spring) both;
 }
@@ -310,7 +310,7 @@
 
 .enroll-success strong {
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .enroll-success small {

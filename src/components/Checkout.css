@@ -325,7 +325,7 @@
 .ck-bill__total strong {
   color: var(--label);
   font-size: 1.25rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -377,7 +377,7 @@
 
 .ck-dock__sum strong {
   font-size: 1.15rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -455,7 +455,7 @@
 
 .ck-amount strong {
   font-size: 2.25rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -526,7 +526,7 @@
 .ck-banks span {
   display: grid;
   place-items: center;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .ck-banks small {
@@ -701,7 +701,7 @@
 .ck-done h3 {
   margin: 8px 0 0;
   font-size: 1.5rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 

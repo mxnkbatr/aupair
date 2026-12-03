@@ -25,7 +25,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.75rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
   color: var(--label);
@@ -58,7 +58,7 @@
 .about-stats strong {
   color: var(--label);
   font-size: 1.125rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 

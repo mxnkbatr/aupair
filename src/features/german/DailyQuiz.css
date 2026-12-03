@@ -79,14 +79,14 @@
 
 .dq-word {
   font-size: 1.75rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
 
 .dq-score {
   font-size: 3rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--brand);
 }
 

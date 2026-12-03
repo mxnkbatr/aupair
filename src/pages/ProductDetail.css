@@ -37,7 +37,7 @@
   background: rgba(255, 255, 255, 0.95);
   color: var(--brand);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   z-index: 1;
 }
 
@@ -59,7 +59,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.65rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1.15;
 }
@@ -79,7 +79,7 @@
   background: var(--brand-tint);
   color: var(--brand);
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .pd-block {
@@ -93,7 +93,7 @@
 .pd-block h2 {
   margin: 0 0 8px;
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 700;
   color: var(--label-2);
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -134,7 +134,7 @@
   background: var(--brand);
   color: #fff;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   flex: 0 0 auto;
 }
 
@@ -186,14 +186,14 @@
 
 .pd-bar__price strong {
   font-size: 1.1rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .pd-bar__cta {
   min-width: 132px;
   border-radius: 14px;
   padding: 0.85rem 1.15rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .pd-form {

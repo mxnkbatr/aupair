@@ -23,7 +23,7 @@
 .my-ap__hero h1 {
   margin: 4px 0 0;
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.04em;
 }
 
@@ -128,7 +128,7 @@
   color: var(--brand);
   font-style: normal;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .my-ap__head span b {
@@ -181,7 +181,7 @@
   background: var(--bg);
   color: var(--label-3);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   font-style: normal;
   flex-shrink: 0;
 }

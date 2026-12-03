@@ -59,7 +59,7 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
   font-family: var(--font-display);
   font-size: 0.8rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .cd-hero__status {
@@ -69,7 +69,7 @@
   background: #fff;
   color: var(--red);
   font-size: 0.7rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .cd-hero__level {
@@ -122,7 +122,7 @@
 .cd-stat__label {
   display: block;
   font-size: 0.62rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -132,7 +132,7 @@
   display: block;
   margin-top: 0.35rem;
   font-size: 0.82rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.25;
   color: var(--ink);
@@ -154,7 +154,7 @@
 .cd-schedule span {
   display: block;
   font-size: 0.66rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--red);
@@ -164,7 +164,7 @@
   display: block;
   margin-top: 0.25rem;
   font-size: 0.95rem;
-  font-weight: 750;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -174,7 +174,7 @@
   border-radius: 999px;
   background: #fff;
   color: var(--red);
-  font-weight: 750;
+  font-weight: 700;
   font-size: 0.8rem;
   border: 1px solid rgba(227, 30, 57, 0.16);
 }
@@ -274,7 +274,7 @@
   background: var(--red);
   color: #fff;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .cd-why {
@@ -322,7 +322,7 @@
 .cd-bar__price small {
   display: block;
   font-size: 0.65rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -331,7 +331,7 @@
 .cd-bar__price strong {
   font-family: var(--font-display);
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -534,7 +534,7 @@
 
 .cd-hero--bleed h1 {
   font-size: clamp(1.75rem, 7vw, 2.25rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   max-width: 14ch;
 }
@@ -643,6 +643,6 @@
 .cd-steps h2 {
   margin: 0 0 10px 4px;
   font-size: 1.15rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }

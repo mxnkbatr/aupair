@@ -107,14 +107,14 @@
   border: 0;
   font-family: var(--font-display);
   font-size: 0.76rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .course-card__badge,
 .course-card__level {
   font-size: 0.7rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.01em;
   padding: 0.32rem 0.65rem;
   border-radius: 999px;
@@ -201,7 +201,7 @@
   background: var(--red-soft);
   color: var(--red);
   font-size: 0.74rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .course-card__seats.is-full .course-card__seats-pill {
@@ -257,7 +257,7 @@
 .course-card__price strong {
   font-family: var(--font-display);
   font-size: 1.18rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.04em;
   color: var(--ink);
 }
@@ -266,7 +266,7 @@
   flex: 0 0 auto;
   padding: 0.62rem 1.05rem;
   font-size: 0.82rem;
-  font-weight: 750;
+  font-weight: 700;
   border-radius: 999px;
   border: 0;
   background: var(--red-grad);

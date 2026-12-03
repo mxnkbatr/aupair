@@ -1,0 +1,113 @@
+/* =====================================================================
+   Polish layer — loaded last.
+   One type family, one type scale, one spacing scale, restrained accent.
+   ===================================================================== */
+
+:root {
+  /* Type: Manrope (bundled, Cyrillic) with system fallback */
+  --font-ui: 'Manrope Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-display: var(--font-ui);
+
+  /* Type scale — 3 heading levels only */
+  --t-title: 1.75rem;   /* 28 — page title */
+  --t-section: 1.25rem; /* 20 — section heading */
+  --t-card: 1rem;       /* 16 — card title */
+  --t-body: 0.9375rem;  /* 15 */
+  --t-meta: 0.8125rem;  /* 13 */
+
+  /* Spacing scale — use only these */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-section: var(--s-6);
+}
+
+body {
+  font-family: var(--font-ui);
+  font-feature-settings: 'tnum' 0, 'ss01' 0;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.005em;
+}
+
+/* Manrope runs wide: pull back the tight tracking that suited SF */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Headings ---------- */
+.rh h1,
+.page-header h1 {
+  font-size: var(--t-title);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.gx-head {
+  align-items: center;
+  margin-bottom: var(--s-3);
+}
+
+.gx-head h2 {
+  font-size: var(--t-section);
+  font-weight: 700;
+}
+
+/* "Бүгд" links: quiet, not brand red — red is for primary actions */
+.gx-head a,
+.gx-head button {
+  color: var(--label-2);
+  font-size: var(--t-meta);
+  font-weight: 600;
+}
+
+/* ---------- Section rhythm ---------- */
+.hx-section,
+.ap-section {
+  margin-top: var(--s-section);
+}
+
+/* ---------- Accent restraint ---------- */
+/* Prices and tags read as information, not calls to action */
+.product-card__tag,
+.bento-photo__tag {
+  color: var(--label);
+}
+
+/* ---------- Photo badges: always legible on imagery ---------- */
+.cd-hero .cd-hero__status,
+.ud-hero__badge,
+.uni-card__badge {
+  background: rgba(17, 17, 19, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+}
+
+.cd-hero .cd-hero__status.is-open,
+.ud-hero__badge.is-open {
+  background: #fff;
+  border-color: #fff;
+  color: #0b7a3e;
+}
+
+/* Stronger bottom scrim so hero titles never fight the photo */
+.cd-hero__shade {
+  background: linear-gradient(
+    0deg,
+    rgba(10, 4, 6, 0.9) 0%,
+    rgba(10, 4, 6, 0.55) 38%,
+    rgba(10, 4, 6, 0.15) 70%,
+    rgba(10, 4, 6, 0.45) 100%
+  );
+}
+
+/* ---------- Tab bar: full pill, never clipped ---------- */
+.tabbar__pill {
+  inset: 3px 4px;
+}
