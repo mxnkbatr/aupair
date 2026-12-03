@@ -91,10 +91,21 @@ const IS_PROD = process.env.NODE_ENV === 'production' || Boolean(process.env.VER
 const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || 'gariddoljinsuren@gmail.com')
   .trim()
   .toLowerCase()
-const ADMIN_KEY = process.env.ADMIN_KEY || 'garid2005'
+/** Phone logins allowed for /admin (8 digits, comma-separated). */
+const ADMIN_PHONES = String(process.env.ADMIN_PHONE || process.env.ADMIN_PHONES || '77116906')
+  .split(/[,;\s]+/)
+  .map((p) => p.replace(/\D/g, ''))
+  .filter((p) => p.length >= 8)
+const ADMIN_KEY = process.env.ADMIN_KEY || 'Aupair2026'
 
 if (!ADMIN_KEY) {
   console.warn('ADMIN_KEY тохируулаагүй тул админ хуудас хаалттай.')
+}
+
+function safeEqualStr(a, b) {
+  const left = Buffer.from(String(a || ''))
+  const right = Buffer.from(String(b || ''))
+  return left.length === right.length && left.length > 0 && crypto.timingSafeEqual(left, right)
 }
 
 const store = await createStore()
@@ -310,22 +321,21 @@ function isCourseOpen(course) {
 }
 
 function isAdmin(req) {
-  if (!ADMIN_KEY || !ADMIN_EMAIL) return false
-  const email = String(req.headers['x-admin-email'] || '')
-    .trim()
-    .toLowerCase()
-  const emailOk =
-    email.length === ADMIN_EMAIL.length &&
-    crypto.timingSafeEqual(Buffer.from(email), Buffer.from(ADMIN_EMAIL))
-  const given = Buffer.from(String(req.headers['x-admin-key'] || ''))
-  const expected = Buffer.from(ADMIN_KEY)
-  const keyOk = given.length === expected.length && crypto.timingSafeEqual(given, expected)
-  return emailOk && keyOk
+  if (!ADMIN_KEY) return false
+  const identity = String(req.headers['x-admin-email'] || '').trim()
+  const phoneDigits = identity.replace(/\D/g, '')
+  const phoneKeyId = phoneDigits.length === 11 && phoneDigits.startsWith('976')
+    ? phoneDigits.slice(3)
+    : phoneDigits
+  const phoneOk = ADMIN_PHONES.some((p) => safeEqualStr(phoneKeyId, p) || safeEqualStr(phoneDigits, p))
+  const emailOk = Boolean(ADMIN_EMAIL) && safeEqualStr(identity.toLowerCase(), ADMIN_EMAIL)
+  const keyOk = safeEqualStr(req.headers['x-admin-key'], ADMIN_KEY)
+  return keyOk && (phoneOk || emailOk)
 }
 
 function requireAdmin(req, res, next) {
   if (!ADMIN_KEY) return res.status(503).json({ error: 'Админ хаалттай байна' })
-  if (!isAdmin(req)) return res.status(401).json({ error: 'Имэйл эсвэл нууц үг буруу байна' })
+  if (!isAdmin(req)) return res.status(401).json({ error: 'Утас/имэйл эсвэл нууц үг буруу байна' })
   next()
 }
 

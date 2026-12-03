@@ -160,15 +160,16 @@ function Login({ onLogin, error, loading }) {
       }}
     >
       <label className="field">
-        <span>Имэйл</span>
+        <span>Утас</span>
         <input
-          type="email"
+          type="tel"
+          inputMode="numeric"
           required
           autoFocus
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoComplete="username"
-          placeholder="admin@email.com"
+          placeholder="77116906"
         />
       </label>
       <label className="field">
@@ -179,6 +180,7 @@ function Login({ onLogin, error, loading }) {
           value={key}
           onChange={(e) => setKey(e.target.value)}
           autoComplete="current-password"
+          placeholder="Нууц үг"
         />
       </label>
       {error && <div className="alert alert-err">{error}</div>}

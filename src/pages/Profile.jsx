@@ -540,8 +540,9 @@ function Dashboard() {
     <>
       <PullIndicator {...ptr} />
 
-      <section className="rh pf-rh">
-        <div className="container rh__inner">
+      <section className="pf-hello pf-signed">
+        <div className="container">
+          <span className="pf-gst__kicker">Би</span>
           <div className="pf-me">
             <span className="pf-me__avatar">{initials(user.name)}</span>
             <span className="pf-me__text">
