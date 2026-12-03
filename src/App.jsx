@@ -65,11 +65,11 @@ function getRouteMeta(pathname) {
     case '/privacy':
       return { title: 'Нууцлал', backLabel: 'Би', parent: '/me' }
     case '/shop':
-      return { root: true, title: 'Дэлгүүр' }
+      return { title: 'Дэлгүүр', backLabel: 'Нүүр', parent: '/' }
     case '/about':
       return { title: 'Бидний тухай', backLabel: 'Нүүр', parent: '/' }
     case '/news':
-      return { root: true, title: 'Мэдээ' }
+      return { title: 'Мэдээ', backLabel: 'Нүүр', parent: '/' }
     case '/admin':
       return { title: 'Админ', backLabel: 'Нүүр', parent: '/' }
     default:
@@ -90,7 +90,7 @@ function getRouteMeta(pathname) {
     return { title: 'Au Pair', backLabel: 'Au Pair', parent: '/countries' }
   }
   // Legacy tab roots while <Navigate> redirects
-  if (pathname === '/courses' || pathname === '/shop') return { root: true, title: 'Сургалт' }
+  if (pathname === '/courses') return { root: true, title: 'Сургалт' }
   if (pathname === '/universities') return { root: true, title: 'Au Pair' }
   if (pathname === '/profile') {
     return { root: true, title: 'Би' }
@@ -288,8 +288,9 @@ function AppFrame() {
         backLabel={meta.backLabel}
         onBack={goBack}
         trailing={trailing}
-        brand={['/', '/learn', '/countries', '/me'].includes(pathname)}
-        light={['/', '/learn', '/countries'].includes(pathname)}
+        brand={TAB_PATHS.includes(pathname)}
+        light={TAB_PATHS.includes(pathname)}
+        brandText={isHome ? 'Mongolian Au Pair' : ''}
       />
       <OfflineBanner />
       <main className="site__main">

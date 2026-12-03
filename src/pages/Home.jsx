@@ -192,7 +192,7 @@ export default function Home() {
         </Reveal>
 
         <Reveal i={2} className="bento__c">
-          <GlassCard as={Link} to={user ? '/me' : '/learn'} tone="ink" className="bento-card">
+          <GlassCard as={Link} to={user ? '/me' : '/learn'} className="bento-card">
             <span className="bento-card__top">
               <span className="bento-label">Төлбөр</span>
               <span className={`bento-dot bento-dot--${pay.tone}`} aria-hidden />

@@ -70,13 +70,14 @@
 
 .shop-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
-@media (min-width: 520px) {
+@media (min-width: 720px) {
   .shop-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
   }
 }
 
@@ -93,7 +94,7 @@
 
 .product-card__media {
   position: relative;
-  aspect-ratio: 16 / 11;
+  aspect-ratio: 4 / 3;
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -125,12 +126,13 @@
 
 .product-card__body {
   display: grid;
+  align-content: start;
   gap: 4px;
-  padding: 14px 16px 16px;
+  padding: 12px 12px 14px;
 }
 
 .product-card__body strong {
-  font-size: 1.125rem;
+  font-size: 0.9375rem;
   font-weight: 750;
   letter-spacing: -0.03em;
   line-height: 1.2;
@@ -138,8 +140,12 @@
 
 .product-card__body p {
   margin: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--label-2);
-  font-size: 14px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 
@@ -151,9 +157,9 @@
 }
 
 .product-card__foot span {
-  color: var(--brand);
-  font-size: 15px;
-  font-weight: 800;
+  color: var(--label);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .product-card__foot i {

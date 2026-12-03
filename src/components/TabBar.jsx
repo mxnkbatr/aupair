@@ -3,27 +3,23 @@ import {
   BookOpenText,
   House,
   GlobeHemisphereEast,
-  Newspaper,
-  Storefront,
+  UserCircle,
 } from '@phosphor-icons/react'
 import { haptic } from '../native'
 import './TabBar.css'
 
 export const TAB_ITEMS = [
   { to: '/', label: 'Нүүр', icon: House },
-  { to: '/news', label: 'Мэдээ', icon: Newspaper },
   { to: '/learn', label: 'Сургалт', icon: BookOpenText },
   { to: '/countries', label: 'Au Pair', icon: GlobeHemisphereEast },
-  { to: '/shop', label: 'Дэлгүүр', icon: Storefront },
+  { to: '/me', label: 'Би', icon: UserCircle },
 ]
 
 export const TAB_PATHS = TAB_ITEMS.map((t) => t.to)
 
 /** Dock харагдах үндсэн хуудсууд (detail/push биш). */
 export function isDockRoute(pathname) {
-  if (TAB_PATHS.includes(pathname)) return true
-  if (pathname === '/' || pathname === '/me') return true
-  return false
+  return TAB_PATHS.includes(pathname)
 }
 
 export default function TabBar() {

@@ -201,16 +201,16 @@ export default function Universities() {
           </Reveal>
 
           <Reveal i={1} className="ap-grid__b">
-            <GlassCard tone="ink" className="ap-stat">
+            <GlassCard className="ap-stat">
               <span className="ap-stat__top">
-                <span>Элсэлт</span>
+                <span>Элсэлт нээлттэй</span>
                 <SealCheck size={18} weight="fill" aria-hidden />
               </span>
               <strong>
                 {openCount}
-                <em> / {countries.length} улс</em>
+                <em> улс</em>
               </strong>
-              <small>{openCount > 0 ? 'нээлттэй байна' : 'удахгүй нээгдэнэ'}</small>
+              <small>{openCount > 0 ? `нийт ${countries.length} улсаас` : 'удахгүй нээгдэнэ'}</small>
             </GlassCard>
           </Reveal>
 

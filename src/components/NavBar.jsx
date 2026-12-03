@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
-import { CaretLeft, MagnifyingGlass, UserCircle } from '@phosphor-icons/react'
-import { useAuth } from '../auth'
+import { CaretLeft, MagnifyingGlass } from '@phosphor-icons/react'
 import { haptic } from '../native'
 import NotificationMenu from './NotificationMenu'
 import { openSearch as openGlobalSearch } from './SearchOverlay'
@@ -10,18 +9,8 @@ import './NavBar.css'
 
 const COLLAPSE_AT = 48
 
-function initials(name) {
-  return String(name || '')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join('')
-    .toUpperCase()
-}
-
 /**
- * Root tabs: logo + search + bell + avatar.
+ * Root tabs: logo + title + bell (profile lives in the tab bar).
  * Push screens: back + centered title + trailing.
  */
 export default function NavBar({
@@ -34,8 +23,8 @@ export default function NavBar({
   trailing = null,
   brand = false,
   light = false,
+  brandText = 'Mongolian Au Pair',
 }) {
-  const { user } = useAuth()
   const { scrollY } = useScroll()
   const progress = useTransform(scrollY, [0, COLLAPSE_AT], [0, 1], { clamp: true })
   const [scrolled, setScrolled] = useState(false)
@@ -85,7 +74,7 @@ export default function NavBar({
           {brand ? (
             <span className="navbar__brandname">
               <span className={light && title && titled ? 'nb-swap is-out' : 'nb-swap'}>
-                Mongolian Au Pair
+                {brandText}
               </span>
               {light && title ? (
                 <span className={titled ? 'nb-swap nb-swap--title is-in' : 'nb-swap nb-swap--title'} aria-hidden={!titled}>
@@ -130,15 +119,6 @@ export default function NavBar({
               </button>
             ) : null}
             <NotificationMenu variant="icon" />
-            <Link
-              to="/me"
-              state={user ? undefined : { auth: 'login' }}
-              className="navbar__avatar"
-              aria-label={user ? 'Би' : 'Нэвтрэх'}
-              onClick={() => haptic('selection')}
-            >
-              {user ? initials(user.name) : <UserCircle size={22} weight="fill" aria-hidden />}
-            </Link>
           </div>
         </div>
       ) : (
