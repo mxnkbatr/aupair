@@ -1,8 +1,19 @@
 import express from 'express'
 import cors from 'cors'
 import crypto from 'node:crypto'
-import { courses } from './courses.js'
 import { createStore } from './store.js'
+import {
+  adminCourseList,
+  courseFromBody,
+  findCourse,
+  newCourseId,
+  resolveCourseCatalog,
+  safeImage as safeCourseImage,
+  staticCourses,
+  LEVELS as COURSE_LEVELS,
+  LANGS as COURSE_LANGS,
+  MODES as COURSE_MODES,
+} from './courseCatalog.js'
 import { GERMAN_LEVEL_LABELS, OPEN_ENROLLMENT_IDS, newsItems, products } from '../src/data.js'
 
 /** A1/A2 үнэ — data.js-д байхгүй байсан ч QPay алгасахгүй */
@@ -287,9 +298,15 @@ async function confirmEnrollmentPayment(enrollment) {
 }
 
 async function seatsLeft(courseId) {
-  const course = courses.find((c) => c.id === courseId)
+  const course = await findCourse(store, courseId)
   if (!course || !course.seats) return null
   return Math.max(0, course.seats - (await activeEnrollments(courseId)).length)
+}
+
+function isCourseOpen(course) {
+  if (!course || course.kind === 'country' || course.type === 'country') return false
+  if (course.open === false) return false
+  return course.enrolling === true || OPEN_ENROLLMENT_IDS.includes(course.id)
 }
 
 function isAdmin(req) {
@@ -315,15 +332,16 @@ function requireAdmin(req, res, next) {
 const app = express()
 app.set('trust proxy', 1)
 app.use(cors())
-app.use(express.json({ limit: '100kb' }))
+app.use(express.json({ limit: '2mb' }))
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'mongolian-aupair-api', store: store.kind })
 })
 
 app.get('/api/courses', async (_req, res) => {
+  const catalog = await resolveCourseCatalog(store)
   const list = await Promise.all(
-    courses.map(async (course) => ({
+    catalog.map(async (course) => ({
       ...withCoursePricing(course),
       seatsLeft: await seatsLeft(course.id),
     })),
@@ -332,7 +350,7 @@ app.get('/api/courses', async (_req, res) => {
 })
 
 app.get('/api/courses/:id', async (req, res) => {
-  const course = courses.find((c) => c.id === req.params.id)
+  const course = await findCourse(store, req.params.id)
   if (!course) return res.status(404).json({ error: 'Хөтөлбөр олдсонгүй' })
   res.json({ ...withCoursePricing(course), seatsLeft: await seatsLeft(course.id) })
 })
@@ -360,14 +378,9 @@ app.post('/api/enrollments', async (req, res) => {
     return res.status(400).json({ error: 'Насаа зөв оруулна уу' })
   }
 
-  const course = courses.find((c) => c.id === courseId)
+  const course = await findCourse(store, courseId)
   if (!course) return res.status(404).json({ error: 'Хөтөлбөр олдсонгүй' })
-  // Зөвхөн нээлттэй хэлний анги (A1/A2) — Au Pair улс хаалттай
-  const courseOpen =
-    course.kind === 'course' &&
-    course.open !== false &&
-    (course.enrolling === true || OPEN_ENROLLMENT_IDS.includes(courseId))
-  if (!courseOpen) {
+  if (!isCourseOpen(course)) {
     return res.status(403).json({ error: 'Энэ хөтөлбөрт одоо элсэлт авахгүй байна' })
   }
 
@@ -386,10 +399,7 @@ app.post('/api/enrollments', async (req, res) => {
 
   const priced = withCoursePricing(course)
   const amount = courseAmountMnt(priced)
-  const needsPayment =
-    priced.kind === 'course' &&
-    (OPEN_ENROLLMENT_IDS.includes(courseId) || amount > 0) &&
-    amount > 0
+  const needsPayment = priced.kind === 'course' && amount > 0
   if (needsPayment && !isQPayConfigured()) {
     return res.status(503).json({
       error: 'QPay төлбөр түр ажиллахгүй байна. Vercel дээр QPAY_* env тохируулна уу.',
@@ -720,7 +730,7 @@ async function userAcceptedForCourse(userId, courseId) {
 }
 
 async function upsertClassGroup(courseId, patch) {
-  const course = courses.find((c) => c.id === courseId)
+  const course = await findCourse(store, courseId)
   if (!course) return null
   const id = courseId
   const prev = await store.one('classGroups', { id })
@@ -937,8 +947,7 @@ function newsDateLabel(iso) {
 }
 
 function safeImage(url) {
-  const v = clean(url, 500)
-  return /^https:\/\/[^\s"'<>]+$/i.test(v) || /^\/[\w\-./]+$/.test(v) ? v : ''
+  return safeCourseImage(url)
 }
 
 function newsFromBody(body = {}) {
@@ -1030,6 +1039,107 @@ app.patch('/api/admin/news-static/:id', requireAdmin, async (req, res) => {
   if (hide && !existing) await store.insert('newsHidden', { id, createdAt: new Date().toISOString() })
   if (!hide && existing) await store.remove('newsHidden', id)
   res.json({ ok: true, id, hidden: hide })
+})
+
+/* ---------- Courses CMS (admin) ---------- */
+app.get('/api/admin/courses', requireAdmin, async (_req, res) => {
+  const [adminRows, hiddenRows] = await Promise.all([
+    store.all('coursesAdmin'),
+    store.all('coursesHidden'),
+  ])
+  res.json({
+    items: adminCourseList(staticCourses, adminRows, hiddenRows),
+    levels: COURSE_LEVELS,
+    langs: COURSE_LANGS,
+    modes: COURSE_MODES,
+  })
+})
+
+app.post('/api/admin/courses', requireAdmin, async (req, res) => {
+  const parsed = courseFromBody(req.body)
+  if (parsed.error) return res.status(400).json({ error: parsed.error })
+  const now = new Date().toISOString()
+  const item = await store.insert('coursesAdmin', {
+    id: newCourseId(parsed.data.title),
+    ...parsed.data,
+    createdAt: now,
+    updatedAt: now,
+  })
+  res.status(201).json({ ok: true, item: { ...item, source: 'admin', isStatic: false, hidden: false } })
+})
+
+app.patch('/api/admin/courses/:id', requireAdmin, async (req, res) => {
+  const id = clean(req.params.id, 60)
+  const builtin = staticCourses.find((c) => c.id === id && c.kind !== 'country' && c.type !== 'country')
+  const prev = (await store.one('coursesAdmin', { id })) || builtin
+  if (!prev) return res.status(404).json({ error: 'Сургалт олдсонгүй' })
+
+  const base = {
+    ...prev,
+    points: Array.isArray(prev.points) ? prev.points.join('\n') : prev.points,
+  }
+  const parsed = courseFromBody({ ...base, ...req.body })
+  if (parsed.error) return res.status(400).json({ error: parsed.error })
+
+  const now = new Date().toISOString()
+  const existing = await store.one('coursesAdmin', { id })
+  const doc = {
+    id,
+    ...parsed.data,
+    createdAt: existing?.createdAt || builtin?.createdAt || now,
+    updatedAt: now,
+  }
+  const item = existing
+    ? await store.update('coursesAdmin', id, doc)
+    : await store.insert('coursesAdmin', doc)
+
+  res.json({
+    ok: true,
+    item: {
+      ...item,
+      source: builtin ? 'override' : 'admin',
+      isStatic: Boolean(builtin),
+      hidden: Boolean(await store.one('coursesHidden', { id })),
+    },
+  })
+})
+
+app.delete('/api/admin/courses/:id', requireAdmin, async (req, res) => {
+  const id = clean(req.params.id, 60)
+  const builtin = staticCourses.find((c) => c.id === id && c.kind !== 'country' && c.type !== 'country')
+  const existing = await store.one('coursesAdmin', { id })
+  if (builtin) {
+    // Built-in: reset override + hide from catalog
+    if (existing) await store.remove('coursesAdmin', id)
+    if (!(await store.one('coursesHidden', { id }))) {
+      await store.insert('coursesHidden', { id, createdAt: new Date().toISOString() })
+    }
+    return res.json({ ok: true, hidden: true })
+  }
+  if (!existing) return res.status(404).json({ error: 'Сургалт олдсонгүй' })
+  await store.remove('coursesAdmin', id)
+  res.json({ ok: true })
+})
+
+app.patch('/api/admin/courses-static/:id', requireAdmin, async (req, res) => {
+  const id = clean(req.params.id, 60)
+  if (!staticCourses.some((c) => c.id === id && c.kind !== 'country' && c.type !== 'country')) {
+    return res.status(404).json({ error: 'Сургалт олдсонгүй' })
+  }
+  const hide = Boolean(req.body?.hidden)
+  const existing = await store.one('coursesHidden', { id })
+  if (hide && !existing) await store.insert('coursesHidden', { id, createdAt: new Date().toISOString() })
+  if (!hide && existing) await store.remove('coursesHidden', id)
+  res.json({ ok: true, id, hidden: hide })
+})
+
+/** Reset built-in course to code defaults (drop override). */
+app.post('/api/admin/courses/:id/reset', requireAdmin, async (req, res) => {
+  const id = clean(req.params.id, 60)
+  const builtin = staticCourses.find((c) => c.id === id && c.kind !== 'country' && c.type !== 'country')
+  if (!builtin) return res.status(400).json({ error: 'Зөвхөн үндсэн сургалтыг буцааж болно' })
+  await store.remove('coursesAdmin', id)
+  res.json({ ok: true, item: { ...builtin, source: 'static', isStatic: true, hidden: Boolean(await store.one('coursesHidden', { id })) } })
 })
 
 app.get('/api/admin/data', requireAdmin, async (_req, res) => {
@@ -1240,7 +1350,7 @@ app.patch('/api/admin/enrollments/:id/assign', requireAdmin, async (req, res) =>
 
   if (body.courseId !== undefined) {
     const courseId = clean(body.courseId, 60)
-    const course = courses.find((c) => c.id === courseId)
+    const course = await findCourse(store, courseId)
     if (!course) return res.status(404).json({ error: 'Хөтөлбөр олдсонгүй' })
     const nextKind = patch.kind || prev.kind
     if (course.kind !== nextKind) {
@@ -1436,7 +1546,7 @@ app.put('/api/admin/classes/:courseId', requireAdmin, async (req, res) => {
  */
 app.post('/api/admin/classes/:courseId/homework', requireAdmin, async (req, res) => {
   const courseId = clean(req.params.courseId, 60)
-  const course = courses.find((c) => c.id === courseId)
+  const course = await findCourse(store, courseId)
   if (!course) return res.status(404).json({ error: 'Хөтөлбөр олдсонгүй' })
   if (course.kind === 'country') {
     return res.status(400).json({ error: 'Зөвхөн хэлний ангид даалгавар тавина' })
@@ -1500,7 +1610,7 @@ app.post('/api/admin/classes/:courseId/homework', requireAdmin, async (req, res)
 /** Admin: push class reminder to all accepted students in a course/country. */
 app.post('/api/admin/classes/:courseId/notify', requireAdmin, async (req, res) => {
   const courseId = clean(req.params.courseId, 60)
-  const course = courses.find((c) => c.id === courseId)
+  const course = await findCourse(store, courseId)
   if (!course) return res.status(404).json({ error: 'Хөтөлбөр олдсонгүй' })
 
   const group = (await store.one('classGroups', { id: courseId })) || null
@@ -1527,7 +1637,7 @@ app.post('/api/admin/classes/:courseId/notify', requireAdmin, async (req, res) =
 /** Admin: post as teacher in class chat. */
 app.post('/api/admin/classes/:courseId/messages', requireAdmin, async (req, res) => {
   const courseId = clean(req.params.courseId, 60)
-  const course = courses.find((c) => c.id === courseId)
+  const course = await findCourse(store, courseId)
   if (!course) return res.status(404).json({ error: 'Хөтөлбөр олдсонгүй' })
   const text = clean(req.body?.text, 1000)
   if (!text) return res.status(400).json({ error: 'Зурвас хоосон байна' })
@@ -1610,7 +1720,8 @@ app.post('/api/me/placement-assign', requireUser, async (req, res) => {
     return res.status(400).json({ error: 'Оноо 0–100 байна' })
   }
   const level = courseLevelFromPlacementPercent(percent)
-  const course = courses.find(
+  const catalog = await resolveCourseCatalog(store)
+  const course = catalog.find(
     (c) =>
       c.kind === 'course' &&
       String(c.level || c.hsk || '')

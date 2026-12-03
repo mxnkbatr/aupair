@@ -1485,3 +1485,356 @@
   border-color: rgba(232, 23, 63, 0.25);
   color: var(--brand);
 }
+
+/* ===================== Image field (admin) ===================== */
+.aimg {
+  display: grid;
+  gap: 10px;
+}
+
+.aimg__label {
+  display: grid;
+  gap: 2px;
+}
+
+.aimg__label strong {
+  font-size: 0.9375rem;
+}
+
+.aimg__label small {
+  color: var(--label-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.aimg__empty {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  padding: 16px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  background: var(--fill-tertiary, #f2f2f7);
+  color: var(--label);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aimg__preview-wrap {
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #000;
+}
+
+.aimg__preview {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+}
+
+.aimg__btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.aimg__btns .btn {
+  min-height: 48px;
+  font-size: 0.95rem;
+}
+
+.aimg__link-toggle {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--label-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.aimg input[type='url'] {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+.aimg__err {
+  margin: 0;
+  color: var(--brand, #e8173f);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* ===================== Courses CMS ===================== */
+.acourse {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 32px;
+}
+
+.acourse__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.acourse__head p {
+  flex: 1 1 240px;
+  margin: 0;
+  color: var(--label-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.acourse__add {
+  min-height: 48px;
+  padding-inline: 18px;
+  font-size: 1rem;
+}
+
+.acourse-form {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.acourse-form h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.acourse-form__guide {
+  margin: 0;
+  color: var(--label-2);
+  font-size: 0.875rem;
+}
+
+.acourse-form__block {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.acourse-form__block legend {
+  padding: 0 6px;
+  color: var(--brand, #e8173f);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.acourse-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.acourse-form label small {
+  color: var(--label-2);
+  font-weight: 500;
+}
+
+.acourse-form input:not([type='checkbox']),
+.acourse-form select,
+.acourse-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--label);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.acourse-form textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.acourse-form__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .acourse-form__row {
+    grid-template-columns: 1fr;
+  }
+
+  .aimg__btns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.acourse-form__switch {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--brand, #e8173f) 8%, #fff);
+}
+
+.acourse-form__switch input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--brand, #e8173f);
+}
+
+.acourse-form__switch span {
+  display: grid;
+  gap: 2px;
+}
+
+.acourse-form__switch strong {
+  font-size: 1rem;
+}
+
+.acourse-form__switch small {
+  color: var(--label-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.acourse-form__actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+}
+
+.acourse-form__actions .btn {
+  min-height: 52px;
+  font-size: 1rem;
+}
+
+.acourse-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acourse-list li {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.acourse-list li.is-off {
+  opacity: 0.65;
+}
+
+.acourse-list img,
+.acourse-list__ph {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  background: var(--fill-tertiary);
+  object-fit: cover;
+}
+
+.acourse-list__body {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.acourse-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--label-2);
+  font-size: 0.75rem;
+}
+
+.acourse-list__meta em {
+  color: var(--brand);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.acourse-list__meta b {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill-tertiary);
+  color: var(--label);
+  font-size: 0.6875rem;
+}
+
+.acourse-list__meta b.is-off {
+  background: #fff4e5;
+  color: #c26a00;
+}
+
+.acourse-list__body strong {
+  font-size: 1rem;
+}
+
+.acourse-list__body small {
+  color: var(--label-2);
+  font-size: 0.8125rem;
+}
+
+.acourse-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.acourse-list__actions button,
+.acourse-list__actions a {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--label);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 38px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.acourse-list__actions .is-danger {
+  border-color: rgba(232, 23, 63, 0.25);
+  color: var(--brand);
+}

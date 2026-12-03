@@ -15,6 +15,8 @@ export const COLLECTIONS = [
   'directMessages',
   'news',
   'newsHidden',
+  'coursesAdmin',
+  'coursesHidden',
 ]
 
 const MONGODB_URI = process.env.MONGODB_URI || ''
@@ -120,6 +122,8 @@ async function createMongoStore() {
       'directMessages',
       'news',
       'newsHidden',
+      'coursesAdmin',
+      'coursesHidden',
     ].flatMap((name) => [
       col(name).createIndex({ id: 1 }, { unique: true }),
       col(name).createIndex({ userId: 1 }),

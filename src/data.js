@@ -157,7 +157,8 @@ export const INTEREST_LABELS = {
 /** Зөвхөн эдгээр ID дээр элсэлт + QPay авна */
 export const OPEN_ENROLLMENT_IDS = ['german-a1', 'german-a2']
 
-export function isEnrollmentOpen(id) {
+export function isEnrollmentOpen(id, course) {
+  if (course && typeof course.enrolling === 'boolean') return course.enrolling
   return OPEN_ENROLLMENT_IDS.includes(String(id || ''))
 }
 

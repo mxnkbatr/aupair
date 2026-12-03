@@ -119,7 +119,7 @@ export default function Home() {
   const steps = inProgram ? PROGRAM_STAGES : JOURNEY_STEPS
   const step = inProgram ? programStageIndex(user) : journeyIndex(user, enrollments)
 
-  const open = courses.filter((c) => isEnrollmentOpen(c.id))
+  const open = courses.filter((c) => isEnrollmentOpen(c.id, c))
   const featured = open[0] || courses[0]
   const base = coursesFallback.find((c) => c.id === 'german-a1') || {}
   const next = {

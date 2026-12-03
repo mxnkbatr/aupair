@@ -84,7 +84,7 @@ export default function CourseDetail() {
   const seats = course.seatsLeft ?? course.seats
   const hasSeats = typeof seats === 'number'
   const full = hasSeats && seats <= 0
-  const canEnroll = isEnrollmentOpen(course.id) && course.enrolling !== false && !full
+  const canEnroll = isEnrollmentOpen(course.id, course) && !full
   const level = String(course.level || course.hsk || 'A1').replace(/^DE\s*/i, '')
   const hero = course.image || '/cover.jpg'
 

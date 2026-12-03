@@ -172,6 +172,36 @@ export const api = {
       body: JSON.stringify({ hidden }),
       headers: adminHeaders(key),
     }),
+  adminCourses: (key) => request('/admin/courses', { headers: adminHeaders(key) }),
+  adminCreateCourse: (key, payload) =>
+    request('/admin/courses', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: adminHeaders(key),
+    }),
+  adminUpdateCourse: (key, id, payload) =>
+    request(`/admin/courses/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+      headers: adminHeaders(key),
+    }),
+  adminDeleteCourse: (key, id) =>
+    request(`/admin/courses/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: adminHeaders(key),
+    }),
+  adminHideStaticCourse: (key, id, hidden) =>
+    request(`/admin/courses-static/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ hidden }),
+      headers: adminHeaders(key),
+    }),
+  adminResetCourse: (key, id) =>
+    request(`/admin/courses/${encodeURIComponent(id)}/reset`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+      headers: adminHeaders(key),
+    }),
   adminNotify: (key, payload) =>
     request('/admin/notify', {
       method: 'POST',

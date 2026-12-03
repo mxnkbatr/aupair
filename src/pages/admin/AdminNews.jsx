@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../api'
 import { confirmDialog } from '../../native'
+import ImageField from '../../components/admin/ImageField'
 
 const EMPTY = {
   title: '',
@@ -194,20 +195,13 @@ export default function AdminNews({ adminKey, onError }) {
             Агуулга * <small>— догол мөр бүрийг шинэ мөрөөр</small>
             <textarea required rows={7} maxLength={5000} value={form.body} disabled={busy} onChange={set('body')} />
           </label>
-          <label>
-            Зургийн холбоос (https://…)
-            <input
-              type="url"
-              inputMode="url"
-              placeholder="https://images.unsplash.com/…"
-              value={form.image}
-              disabled={busy}
-              onChange={set('image')}
-            />
-          </label>
-          {form.image ? (
-            <img className="anews-form__preview" src={form.image} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
-          ) : null}
+          <ImageField
+            value={form.image}
+            disabled={busy}
+            onChange={(image) => setForm((f) => ({ ...f, image }))}
+            label="Мэдээний зураг"
+            hint="Утасны цомноос сонгоно · солих/устгах товчтой"
+          />
           <label>
             Товч (CTA)
             <select

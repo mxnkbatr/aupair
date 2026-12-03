@@ -16,6 +16,7 @@ import {
 import PageHeader from '../components/PageHeader'
 import AdminOverview from './admin/AdminOverview'
 import AdminNews from './admin/AdminNews'
+import AdminCourses from './admin/AdminCourses'
 import './Admin.css'
 
 const KEY_STORAGE = 'aupair-admin-key'
@@ -23,8 +24,9 @@ const EMAIL_STORAGE = 'aupair-admin-email'
 
 const TABS = [
   { id: 'overview', label: 'Тойм', short: 'Тойм' },
+  { id: 'courses', label: 'Сургалт удирдах', short: 'Анги' },
   { id: 'program', label: 'Хөтөлбөр', short: 'Хөтөлбөр' },
-  { id: 'course-req', label: 'Сургалтын хүсэлт', short: 'Сургалт' },
+  { id: 'course-req', label: 'Сургалтын хүсэлт', short: 'Хүсэлт' },
   { id: 'aupair-req', label: 'Au Pair хүсэлт', short: 'Au Pair' },
   { id: 'news', label: 'Мэдээ', short: 'Мэдээ' },
   { id: 'notify', label: 'Мэдэгдэл', short: 'Мэдэгдэл' },
@@ -1077,10 +1079,10 @@ function EnrollmentPaymentPanel({ item, adminKey, onUpdated, onError }) {
   )
 }
 
-function EnrollmentKindPanel({ item, adminKey, onUpdated, onError }) {
+function EnrollmentKindPanel({ item, adminKey, onUpdated, onError, courseOptions = COURSE_OPTIONS }) {
   const [busy, setBusy] = useState(false)
   const isCourse = item.kind === 'course'
-  const options = isCourse ? COURSE_OPTIONS : COUNTRY_OPTIONS
+  const options = isCourse ? courseOptions : COUNTRY_OPTIONS
 
   async function save(payload) {
     setBusy(true)
@@ -1126,7 +1128,7 @@ function EnrollmentKindPanel({ item, adminKey, onUpdated, onError }) {
             value={item.kind || 'course'}
             onChange={(e) => {
               const kind = e.target.value
-              const first = (kind === 'course' ? COURSE_OPTIONS : COUNTRY_OPTIONS)[0]
+              const first = (kind === 'course' ? courseOptions : COUNTRY_OPTIONS)[0]
               if (!first) return
               save({ kind, courseId: first.id })
             }}
@@ -1165,6 +1167,7 @@ function ItemDetails({
   onEnrollmentUpdated,
   onError,
   enrollments = [],
+  courseOptions = COURSE_OPTIONS,
 }) {
   if (tab === 'users' || tab === 'program') {
     const mine = enrollments.filter((e) => e.userId === item.id && e.status !== 'cancelled')
@@ -1205,6 +1208,7 @@ function ItemDetails({
           adminKey={adminKey}
           onUpdated={onEnrollmentUpdated}
           onError={onError}
+          courseOptions={courseOptions}
         />
         <EnrollmentPaymentPanel
           item={item}
@@ -1259,6 +1263,7 @@ export default function Admin() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [openId, setOpenId] = useState(null)
+  const [courseOptions, setCourseOptions] = useState(COURSE_OPTIONS)
   const autoOpenedTab = useRef(null)
 
   const load = useCallback(async (emailOrKey, maybeKey) => {
@@ -1274,6 +1279,19 @@ export default function Admin() {
       if (email) sessionStorage.setItem(EMAIL_STORAGE, email)
       setKey(adminKey)
       setData(res)
+      try {
+        const courseList = await api.getCourses()
+        const languageCourses = (Array.isArray(courseList) ? courseList : []).filter(
+          (c) => c.type !== 'country',
+        )
+        if (languageCourses.length) {
+          setCourseOptions(
+            languageCourses.map((c) => ({ id: c.id, title: c.title, kind: 'course' })),
+          )
+        }
+      } catch {
+        /* fallback COURSE_OPTIONS */
+      }
     } catch (err) {
       if (err.status === 401 || err.status === 503) {
         sessionStorage.removeItem(KEY_STORAGE)
@@ -1387,7 +1405,7 @@ export default function Admin() {
       list = (data?.enrollments || []).filter((e) => {
         if (e.kind === 'course') return true
         if (e.kind === 'country') return false
-        return COURSE_OPTIONS.some((c) => c.id === e.courseId)
+        return courseOptions.some((c) => c.id === e.courseId)
       })
     } else if (tab === 'aupair-req') {
       list = (data?.enrollments || []).filter((e) => {
@@ -1398,7 +1416,7 @@ export default function Admin() {
     }
     const byStatus = statusFilter === 'all' ? list : list.filter((x) => x.status === statusFilter)
     return byStatus.filter(matchQ)
-  }, [data, tab, statusFilter, programFilter, stageFilter, query])
+  }, [data, tab, statusFilter, programFilter, stageFilter, query, courseOptions])
 
   useEffect(() => {
     if (autoOpenedTab.current === tab) return
@@ -1430,7 +1448,7 @@ export default function Admin() {
   const courseReqCount = (data.enrollments || []).filter((e) => {
     if (e.kind === 'course') return true
     if (e.kind === 'country') return false
-    return COURSE_OPTIONS.some((c) => c.id === e.courseId)
+    return courseOptions.some((c) => c.id === e.courseId)
   }).length
   const aupairReqCount = (data.enrollments || []).filter((e) => {
     if (e.kind === 'country') return true
@@ -1439,7 +1457,7 @@ export default function Admin() {
   }).length
   const coursePending = (data.enrollments || []).filter((e) => {
     const isCourse =
-      e.kind === 'course' || (!e.kind && COURSE_OPTIONS.some((c) => c.id === e.courseId))
+      e.kind === 'course' || (!e.kind && courseOptions.some((c) => c.id === e.courseId))
     return isCourse && (e.status === 'pending' || e.status === 'pending_payment')
   }).length
   const aupairPending = (data.enrollments || []).filter((e) => {
@@ -1481,7 +1499,7 @@ export default function Admin() {
               count = (data.users || []).length
             } else if (t.id === 'notify') {
               count = (data.users || []).length
-            } else if (t.id === 'overview' || t.id === 'news') {
+            } else if (t.id === 'overview' || t.id === 'news' || t.id === 'courses') {
               count = null
             } else if (t.id === 'course-req') {
               count = courseReqCount
@@ -1543,7 +1561,14 @@ export default function Admin() {
           </>
         ) : null}
 
-        {!['notify', 'overview', 'news'].includes(tab) ? (
+        {tab === 'courses' ? (
+          <>
+            {error ? <div className="alert alert-err">{error}</div> : null}
+            <AdminCourses adminKey={key} onError={setError} />
+          </>
+        ) : null}
+
+        {!['notify', 'overview', 'news', 'courses'].includes(tab) ? (
           <>
             <div className="admin-toolbar">
               <input
@@ -1705,6 +1730,7 @@ export default function Admin() {
                             onEnrollmentUpdated={onEnrollmentUpdated}
                             onError={setError}
                             enrollments={data.enrollments || []}
+                            courseOptions={courseOptions}
                           />
                         </div>
                       ) : null}

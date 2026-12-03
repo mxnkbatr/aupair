@@ -97,6 +97,22 @@ export default function AdminOverview({ data, onGo }) {
   return (
     <div className="aov">
       <section className="aov-block">
+        <h2 className="aov-title">Шуурхай</h2>
+        <div className="aov-todo">
+          <button type="button" className="aov-todo__item aov-todo__item--amber" onClick={() => onGo('courses')}>
+            <strong>+</strong>
+            <span>Сургалт нэмэх / засах</span>
+            <i aria-hidden>→</i>
+          </button>
+          <button type="button" className="aov-todo__item aov-todo__item--amber" onClick={() => onGo('news')}>
+            <strong>+</strong>
+            <span>Мэдээ нэмэх</span>
+            <i aria-hidden>→</i>
+          </button>
+        </div>
+      </section>
+
+      <section className="aov-block">
         <h2 className="aov-title">Хийх ажил</h2>
         {open.length ? (
           <div className="aov-todo">
